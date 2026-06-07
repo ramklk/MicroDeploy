@@ -1,0 +1,47 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Test Auth Service
+        run: |
+          cd auth-service
+          pip install -r requirements.txt
+          pytest
+
+      - name: Test Data Service
+        run: |
+          cd data-service
+          pip install -r requirements.txt
+          pytest
+
+      - name: Test Gateway
+        run: |
+          cd api-gateway
+          pip install -r requirements.txt
+          pytest
+
+      - name: Build Containers
+        run: |
+          docker compose build
+
+      - name: Deploy
+        run: |
+          docker compose up -d
